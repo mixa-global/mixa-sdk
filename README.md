@@ -94,13 +94,13 @@ Your website must confirm that the app is yours, with an [`assetlinks.json`](htt
 In Xcode, choose **File > Add Package Dependencies**, enter this address and add `MixaSDK` to your app target:
 
 ```
-https://github.com/YOUR_ORG/mixa-sdk
+https://github.com/mixa-global/mixa-sdk
 ```
 
 Or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/YOUR_ORG/mixa-sdk", from: "1.0.0")
+.package(url: "https://github.com/mixa-global/mixa-sdk", from: "1.0.0")
 ```
 
 ### 2. Start, and open links in your app
