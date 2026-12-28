@@ -1,0 +1,37 @@
+# Internal, not for the public repository
+/BRAND_GUIDE.md
+/INTERNAL.md
+
+# Secrets and signing
+.env
+.env.*
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+*.pem
+local.properties
+signing.properties
+google-services.json
+GoogleService-Info.plist
+
+# Build output
+build/
+.build/
+.gradle/
+.kotlin/
+.swiftpm/
+DerivedData/
+*.aar
+*.xcframework/
+node_modules/
+
+# Personal editor and system files
+.idea/
+*.iml
+.vscode/
+.claude/
+xcuserdata/
+.DS_Store
+*.log
