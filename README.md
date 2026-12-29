@@ -1,11 +1,11 @@
-# Mixa SDK for Android and iOS
+# mixa SDK for Android and iOS
 
 See which creator brought each app visit and order.
 
-When a shopper taps a creator's link and your app opens, the SDK keeps the Mixa click ID from that link. It adds the ID to the events you track, and your server adds it to the order.
+When a shopper taps a creator's link and your app opens, the SDK keeps the mixa click ID from that link. It adds the ID to the events you track, and your server adds it to the order.
 
 ```
-Creator link  →  Your app  →  Your server  →  Mixa
+Creator link  →  Your app  →  Your server  →  mixa
               (keeps click ID)  (order is paid)  (credits the creator)
 ```
 
@@ -22,7 +22,7 @@ Creator link  →  Your app  →  Your server  →  Mixa
 
 ## Before you start
 
-You need a **brand ID** from Mixa. It is not a secret, so it can be in your app.
+You need a **brand ID** from mixa. It is not a secret, so it can be in your app.
 
 To report orders you also need a **webhook secret**. It belongs on your server only. Never put it in an app or a code repository.
 
@@ -138,7 +138,7 @@ Your website must confirm that the app is yours, with an [`apple-app-site-associ
 
 ## Events
 
-Creator clicks and app opens are tracked for you. Add a line for anything else you want to see in Mixa. The SDK adds the click ID.
+Creator clicks and app opens are tracked for you. Add a line for anything else you want to see in mixa. The SDK adds the click ID.
 
 ```kotlin
 // Android
@@ -178,9 +178,9 @@ Your server reports orders, not the app. This way only paid orders count, and no
    orderRequest.clickId = Mixa.clickId   // The same in Swift
    ```
 
-2. **On your server,** save it with the order. When the order is paid, report it to the Mixa order webhook with that click ID.
+2. **On your server,** save it with the order. When the order is paid, report it to the mixa order webhook with that click ID.
 
-Mixa sends you the webhook guide together with your secret.
+mixa sends you the webhook guide together with your secret.
 
 ## Consent and privacy
 
@@ -211,7 +211,7 @@ Use this list for your privacy policy and the store privacy forms.
 
 ## Test your setup
 
-Start with `debug` on to see what the SDK does, in Logcat (tag `Mixa`) or the Xcode console. Then open a link by hand.
+Start with `debug` on to see what the SDK does, in Logcat (search `mixa`) or the Xcode console. Then open a link by hand.
 
 Android:
 
@@ -240,8 +240,8 @@ Options for `MixaConfig`:
 
 | Option | Default | What it does |
 |---|---|---|
-| `brandId` | | Your Mixa brand ID |
-| `shopUrl` | none | Your store's domain, as registered with Mixa |
+| `brandId` | | Your mixa brand ID |
+| `shopUrl` | none | Your store's domain, as registered with mixa |
 | `consent` | granted | See [Consent and privacy](#consent-and-privacy) |
 | `attributionDays` | 30 | How long a click ID is kept, from 1 to 365 days |
 | `affiliateOnly` | false | Send events only for shoppers who came from a creator |
@@ -271,5 +271,5 @@ scripts/         Version and release checks
 
 Run the tests of both platforms with `scripts/check-release.sh`.
 
-**Found a security problem?** Please tell Mixa privately. Do not open a public issue.
+**Found a security problem?** Please tell mixa privately. Do not open a public issue.
 # mixa-sdk

@@ -6,7 +6,7 @@ Android and iOS always have the same version number.
 
 First version:
 
-- Reads the Mixa click ID from links that open the app, and keeps it for 30 days
+- Reads the mixa click ID from links that open the app, and keeps it for 30 days
 - Screen and shopping events, sent in the background and kept while the phone is offline
 - Click ID for the orders that your server reports
 - Consent, and deleting everything stored on the phone
