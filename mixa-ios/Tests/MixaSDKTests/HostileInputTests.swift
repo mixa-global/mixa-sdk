@@ -89,6 +89,41 @@ final class HostileInputTests {
         #expect(!link.contains("S3CRET"))
     }
 
+    /// Payment and sign-in providers return to the app with links like these.
+    @Test func providerLinksDoNotLeakCredentials() {
+        let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJTM0NSRVQifQ.S3CRET-a-b-c_d"
+        for link in [
+            "store://pay?payment_intent_client_secret=S3CRET&setup_intent_client_secret=S3CRET",
+            "store://login?invite_token=S3CRET&access-token=S3CRET&auth_code=S3CRET&authCode=S3CRET",
+            "https://s.com/f?X-Amz-Signature=S3CRET&new_password=S3CRET&x-api-key=S3CRET",
+            "https://s.com/verify/\(jwt)",
+        ] {
+            #expect(!Links.sanitize(link).contains("S3CRET"))
+        }
+        let shop = "https://s.com/books/a-very-long-product-name-for-2026?author=Ann&size=M&color=red&page=2"
+        #expect(Links.sanitize(shop) == shop)
+    }
+
+    /// iOS also hands an app the files it opens as a URL.
+    @Test func onlyAppAndWebLinksAreRecorded() async throws {
+        let client = client()
+        for link in [
+            "tel:+971501234567", "mailto:jo@x.com?subject=S3CRET", "content://media/S3CRET.pdf",
+            "file:///private/Passport-S3CRET.pdf", "FILE:///S3CRET", "geo:25.2,55.3", "data:text/plain,S3CRET",
+        ] {
+            #expect(!client.handleLink(link, referrer: nil))
+        }
+        client.track("after", properties: [:])
+        #expect(try await sentEvents(client, 1)[0]["url"] == nil)
+    }
+
+    @Test func emailAndPhoneTraitsAreHashedHoweverTheyAreSpelled() async throws {
+        let client = client()
+        client.identify("c1", traits: ["Email": "jo@x.com", "Phone-Number": "+971 50 123 4567", "plan": "gold"])
+        let properties = try await sentEvents(client, 1)[0]["properties"] as? [String: Any]
+        #expect(Set(properties?.keys.map { $0 } ?? []) == ["email_sha256", "phone_sha256", "plan"])
+    }
+
     /// A later version may add or drop fields; an update must not lose the click or the consent.
     @Test func stateFromAnotherVersionIsKept() {
         let file = directory.appendingPathComponent("state.json")

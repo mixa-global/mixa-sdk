@@ -30,17 +30,11 @@ To report orders you also need a **webhook secret**. It belongs on your server o
 
 ### 1. Install
 
-The package is not on Maven Central yet. Until it is, clone this repository next to your project and add this to `settings.gradle.kts`:
-
-```kotlin
-includeBuild("../mixa-sdk/mixa-android")
-```
-
-Then add the SDK to `app/build.gradle.kts`:
+Add the SDK to `app/build.gradle.kts`. It is on Maven Central, which new Android projects already use:
 
 ```kotlin
 dependencies {
-    implementation("global.mixa:mixa-android:1.0.0")
+    implementation("global.mixa:mixa-android:1.0.0-beta.2")
 }
 ```
 
@@ -102,6 +96,8 @@ Or in `Package.swift`:
 ```swift
 .package(url: "https://github.com/mixa-global/mixa-sdk", from: "1.0.0")
 ```
+
+Until 1.0.0 is released, use the beta: choose **Exact Version** in Xcode and enter `1.0.0-beta.2`, or write `exact: "1.0.0-beta.2"` in `Package.swift`.
 
 ### 2. Start, and open links in your app
 

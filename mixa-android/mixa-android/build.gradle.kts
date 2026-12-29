@@ -1,11 +1,14 @@
+import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
+
 plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.android")
-    `maven-publish`
+    id("com.vanniktech.maven.publish")
+    signing
 }
 
 group = "global.mixa"
-version = "1.0.0"
+version = "1.0.0-beta.2"
 
 android {
     namespace = "global.mixa.sdk"
@@ -13,7 +16,8 @@ android {
 
     defaultConfig {
         minSdk = 23
-        buildConfigField("String", "SDK_VERSION", "\"$version\"")
+        // Without "-beta.2", so that the server sees the same number from both platforms.
+        buildConfigField("String", "SDK_VERSION", "\"${version.toString().substringBefore('-')}\"")
     }
 
     buildFeatures {
@@ -23,12 +27,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    publishing {
-        singleVariant("release") {
-            withSourcesJar()
-        }
     }
 }
 
@@ -49,11 +47,38 @@ dependencies {
     testImplementation("org.json:json:20240303")
 }
 
-publishing {
-    publications {
-        register<MavenPublication>("release") {
-            artifactId = "mixa-android"
-            afterEvaluate { from(components["release"]) }
+mavenPublishing {
+    publishToMavenCentral() // Uploads only. Publish it by hand on central.sonatype.com.
+    signAllPublications()
+    coordinates("global.mixa", "mixa-android", version.toString())
+    configure(AndroidSingleVariantLibrary("release", sourcesJar = true, publishJavadocJar = true))
+    pom {
+        name.set("Mixa SDK for Android")
+        description.set("Creator attribution and commerce events for Android shopping apps.")
+        url.set("https://github.com/mixa-global/mixa-sdk")
+        inceptionYear.set("2026")
+        licenses {
+            license {
+                name.set("The Apache License, Version 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+            }
+        }
+        developers {
+            developer {
+                id.set("mixa-global")
+                name.set("Mixa")
+                url.set("https://github.com/mixa-global")
+            }
+        }
+        scm {
+            url.set("https://github.com/mixa-global/mixa-sdk")
+            connection.set("scm:git:https://github.com/mixa-global/mixa-sdk.git")
+            developerConnection.set("scm:git:ssh://git@github.com/mixa-global/mixa-sdk.git")
         }
     }
+}
+
+// Signs with the gpg program and the signing.gnupg.* values in ~/.gradle/gradle.properties.
+signing {
+    useGpgCmd()
 }
