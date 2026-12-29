@@ -29,6 +29,16 @@ enum Links {
         + "client_?secret|jwt|saml_?request|saml_?response|relay_?state|session|session_?token|"
         + "magic_?link|user|user_?name|login|pin)$"
 
+    /// Found anywhere in a key, such as `payment_intent_client_secret` or `X-Amz-Signature`.
+    private static let sensitiveWord =
+        "(?i)token|secret|passw|passcode|credential|signature|verifier|e-?mail|api[_-]?key|auth[_-]?code|phone[_-]?number"
+    private static let jwt = "^eyJ[A-Za-z0-9_-]+\\."
+
+    /// Apps are also handed files, phone numbers and mail addresses. Those are private and never carry a click.
+    static func isAppLink(_ url: String) -> Bool {
+        url.matches("(?i)^(?!(file|content|android\\.resource)://)[a-z][a-z0-9+.-]*://")
+    }
+
     /// `scheme://host/path`, `query` and `fragment`, each without its separator.
     private struct Parts {
         var base: String
@@ -117,6 +127,7 @@ enum Links {
 
     private static func sanitizeSegment(_ segment: String) -> String {
         if decode(segment).matches(email) { return "[email]" }
+        if segment.matches(jwt) { return ":token" }
         let isToken = segment.matches(pathToken)
             && segment.matches("[0-9]")
             && segment.filter { $0 == "-" }.count < 3
@@ -128,7 +139,7 @@ enum Links {
     }
 
     private static func redact(_ key: String, _ value: String) -> String {
-        if !key.matches(safeKey), key.matches(sensitiveKey) { return "[redacted]" }
+        if !key.matches(safeKey), key.matches(sensitiveKey) || key.matches(sensitiveWord) { return "[redacted]" }
         let text = value.replacing(email, with: "[email]")
         var result = ""
         var start = text.startIndex

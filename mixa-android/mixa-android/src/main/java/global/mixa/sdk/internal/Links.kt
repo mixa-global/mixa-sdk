@@ -33,6 +33,19 @@ internal object Links {
         RegexOption.IGNORE_CASE,
     )
 
+    /** Found anywhere in a key, such as `payment_intent_client_secret` or `X-Amz-Signature`. */
+    private val SENSITIVE_WORD = Regex(
+        "token|secret|passw|passcode|credential|signature|verifier|e-?mail|api[_-]?key|auth[_-]?code|phone[_-]?number",
+        RegexOption.IGNORE_CASE,
+    )
+    private val JWT = Regex("^eyJ[A-Za-z0-9_-]+\\.")
+
+    /** Apps also open files, phone numbers and mail addresses. Those are private and never carry a click. */
+    private val APP_LINK =
+        Regex("^(?!(file|content|android\\.resource)://)[a-z][a-z0-9+.-]*://", RegexOption.IGNORE_CASE)
+
+    fun isAppLink(url: String): Boolean = APP_LINK.containsMatchIn(url)
+
     /** `scheme://host/path`, `query` and `fragment`, each without its separator. */
     private class Parts(val base: String, val query: String?, val fragment: String?)
 
@@ -100,6 +113,7 @@ internal object Links {
 
     private fun sanitizeSegment(segment: String): String = when {
         EMAIL.containsMatchIn(decode(segment)) -> "[email]"
+        JWT.containsMatchIn(segment) -> ":token"
         PATH_TOKEN.matches(segment) && segment.any(Char::isDigit) && segment.count { it == '-' } < 3 -> ":token"
         else -> segment
     }
@@ -108,7 +122,8 @@ internal object Links {
         buildQuery(parseQuery(query).map { (key, value) -> key to redact(key, value) })
 
     private fun redact(key: String, value: String): String {
-        if (!SAFE_KEY.containsMatchIn(key) && SENSITIVE_KEY.matches(key)) return "[redacted]"
+        val sensitive = SENSITIVE_KEY.matches(key) || SENSITIVE_WORD.containsMatchIn(key)
+        if (sensitive && !SAFE_KEY.containsMatchIn(key)) return "[redacted]"
         return PHONE.replace(EMAIL.replace(value, "[email]")) {
             if (it.value.count(Char::isDigit) >= 9) "[phone]" else it.value
         }

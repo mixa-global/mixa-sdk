@@ -103,6 +103,8 @@ Or in `Package.swift`:
 .package(url: "https://github.com/mixa-global/mixa-sdk", from: "1.0.0")
 ```
 
+Until 1.0.0 is released, use the beta: choose **Exact Version** in Xcode and enter `1.0.0-beta.2`, or write `exact: "1.0.0-beta.2"` in `Package.swift`.
+
 ### 2. Start, and open links in your app
 
 ```swift

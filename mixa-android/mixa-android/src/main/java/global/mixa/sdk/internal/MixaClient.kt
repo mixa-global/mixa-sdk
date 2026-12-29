@@ -105,6 +105,7 @@ internal class MixaClient(
 
     fun handleLink(url: String, referrer: String?): Boolean = synchronized(lock) {
         val shortUrl = url.clip(Links.MAX_LENGTH)
+        if (!Links.isAppLink(shortUrl)) return false
         val params = Links.params(shortUrl)
         val link = Links.sanitize(shortUrl).clip(2048)
         val source = referrer?.let { Links.sanitize(it.clip(Links.MAX_LENGTH)).clip(2048) }
@@ -263,7 +264,7 @@ internal class MixaClient(
         val safe = LinkedHashMap<String, Any?>()
         for ((key, value) in traits) {
             val text = value?.toString().orEmpty()
-            when (key) {
+            when (key.lowercase(Locale.ROOT).filter(Char::isLetterOrDigit)) {
                 in EMAIL_KEYS -> hash(text.trim().lowercase(Locale.ROOT))?.let { safe["email_sha256"] = it }
                 in PHONE_KEYS -> {
                     val hashed = text.takeIf(SHA256::matches) ?: hash(text.filter { it in '0'..'9' })
@@ -454,8 +455,8 @@ internal class MixaClient(
 
         /** The server drops events whose name contains any of these. */
         val UNSAFE_NAME_CHARS = Regex("[\\u0000-\\u001f\\u007f<>\"'`\\\\]")
-        val EMAIL_KEYS = setOf("email", "emailAddress", "email_address")
-        val PHONE_KEYS = setOf("phone", "phoneNumber", "phone_number", "mobile")
+        val EMAIL_KEYS = setOf("email", "emailaddress")
+        val PHONE_KEYS = setOf("phone", "phonenumber", "mobile", "mobilenumber")
         val STANDARD_EVENTS = setOf(
             "page_view", "screen_view", "app_open", "product_view", "collection_view", "add_to_cart",
             "remove_from_cart", "checkout_started", "begin_checkout", "checkout_completed", "coupon_applied",

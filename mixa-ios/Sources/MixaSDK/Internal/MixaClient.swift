@@ -18,8 +18,8 @@ final class MixaClient: @unchecked Sendable {
     private static let sha256Pattern = "^[a-f0-9]{64}$"
     /// The server drops events whose name contains any of these.
     private static let unsafeNameCharacters = "[\\x00-\\x1f\\x7f<>\"'`\\\\]"
-    private static let emailKeys: Set = ["email", "emailAddress", "email_address"]
-    private static let phoneKeys: Set = ["phone", "phoneNumber", "phone_number", "mobile"]
+    private static let emailKeys: Set = ["email", "emailaddress"]
+    private static let phoneKeys: Set = ["phone", "phonenumber", "mobile", "mobilenumber"]
     private static let standardEvents: Set = [
         "page_view", "screen_view", "app_open", "product_view", "collection_view", "add_to_cart",
         "remove_from_cart", "checkout_started", "begin_checkout", "checkout_completed", "coupon_applied",
@@ -150,6 +150,7 @@ final class MixaClient: @unchecked Sendable {
     func handleLink(_ url: String, referrer: String?) -> Bool {
         lock.withLock {
             let url = url.clipped(Links.maxLength)
+            guard Links.isAppLink(url) else { return false }
             let params = Links.params(url)
             let link = Links.sanitize(url).clipped(2048)
             let source = referrer.map { Links.sanitize($0.clipped(Links.maxLength)).clipped(2048) }
@@ -312,9 +313,10 @@ final class MixaClient: @unchecked Sendable {
     func identify(_ userId: String, traits: [String: Any]) {
         var safe: [String: Any] = [:]
         for (key, value) in traits {
-            if Self.emailKeys.contains(key) {
+            let name = key.lowercased().filter { $0.isLetter || $0.isNumber }
+            if Self.emailKeys.contains(name) {
                 safe["email_sha256"] = Self.hash("\(value)".trimmed.lowercased())
-            } else if Self.phoneKeys.contains(key) {
+            } else if Self.phoneKeys.contains(name) {
                 let text = "\(value)"
                 let digits = text.filter { ("0"..."9").contains($0) }
                 safe["phone_sha256"] = Self.hash(text.matches(Self.sha256Pattern) ? text : digits)

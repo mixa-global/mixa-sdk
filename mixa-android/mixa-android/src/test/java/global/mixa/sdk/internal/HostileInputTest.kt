@@ -89,6 +89,45 @@ class HostileInputTest {
         assertFalse(link, "S3CRET" in link)
     }
 
+    /** Payment and sign-in providers return to the app with links like these. */
+    @Test
+    fun providerLinksDoNotLeakCredentials() {
+        val jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJTM0NSRVQifQ.S3CRET-a-b-c_d"
+        for (link in listOf(
+            "store://pay?payment_intent_client_secret=S3CRET&setup_intent_client_secret=S3CRET",
+            "store://login?invite_token=S3CRET&access-token=S3CRET&auth_code=S3CRET&authCode=S3CRET",
+            "https://s.com/f?X-Amz-Signature=S3CRET&new_password=S3CRET&x-api-key=S3CRET",
+            "https://s.com/verify/$jwt",
+        )) {
+            val clean = Links.sanitize(link)
+            assertFalse(clean, "S3CRET" in clean)
+        }
+        val shop = "https://s.com/books/a-very-long-product-name-for-2026?author=Ann&size=M&color=red&page=2"
+        assertEquals(shop, Links.sanitize(shop))
+    }
+
+    /** Android apps also open files, phone numbers and mail addresses with a VIEW intent. */
+    @Test
+    fun onlyAppAndWebLinksAreRecorded() {
+        val client = client()
+        for (link in listOf(
+            "tel:+971501234567", "mailto:jo@x.com?subject=S3CRET", "content://media/S3CRET.pdf",
+            "file:///storage/Passport-S3CRET.pdf", "FILE:///S3CRET", "geo:25.2,55.3", "data:text/plain,S3CRET",
+        )) {
+            assertFalse(link, client.handleLink(link, null))
+        }
+        client.track("after", emptyMap())
+        assertFalse(sentEvents(client, 1)[0].has("url"))
+    }
+
+    @Test
+    fun emailAndPhoneTraitsAreHashedHoweverTheyAreSpelled() {
+        val client = client()
+        client.identify("c1", mapOf("Email" to "jo@x.com", "Phone-Number" to "+971 50 123 4567", "plan" to "gold"))
+        val properties = sentEvents(client, 1)[0].getJSONObject("properties")
+        assertEquals(setOf("email_sha256", "phone_sha256", "plan"), properties.keys().asSequence().toSet())
+    }
+
     /** A later version may add or drop fields; an update must not lose the click or the consent. */
     @Test
     fun stateFromAnotherVersionIsKept() {
